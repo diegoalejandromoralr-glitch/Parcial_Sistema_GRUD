@@ -1,0 +1,150 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="header-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Sistema de Gestión de Estudiantes</h1>
+        <p class="subtitle">Administración académica institucional</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        placeholder="Buscar por nombre, carné o email..."
+        (input)="onSearch($event)"
+        class="search-input"
+        id="searchInput"
+      />
+    </div>
+    <button class="btn-primary" (click)="abrirFormulario()" id="btnAgregar">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Nuevo Estudiante
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando estudiantes...</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="table" id="tablaEstudiantes">
+      <thead>
+        <tr>
+          <th (click)="ordenarPor('nombre')" class="sortable">
+            Nombre <span class="sort-icon">{{ getSortIcon('nombre') }}</span>
+          </th>
+          <th (click)="ordenarPor('carnet')" class="sortable">
+            Carné <span class="sort-icon">{{ getSortIcon('carnet') }}</span>
+          </th>
+          <th (click)="ordenarPor('email')" class="sortable">
+            Email <span class="sort-icon">{{ getSortIcon('email') }}</span>
+          </th>
+          <th (click)="ordenarPor('carrera')" class="sortable">
+            Carrera <span class="sort-icon">{{ getSortIcon('carrera') }}</span>
+          </th>
+          <th (click)="ordenarPor('semestre')" class="sortable">
+            Semestre <span class="sort-icon">{{ getSortIcon('semestre') }}</span>
+          </th>
+          <th (click)="ordenarPor('estado')" class="sortable">
+            Estado <span class="sort-icon">{{ getSortIcon('estado') }}</span>
+          </th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="estudiantes.length === 0">
+          <td colspan="7" class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <p>No se encontraron estudiantes</p>
+          </td>
+        </tr>
+        <tr *ngFor="let estudiante of estudiantes" class="table-row">
+          <td class="name-cell">{{ estudiante.nombre }}</td>
+          <td><span class="carnet-badge">{{ estudiante.carnet }}</span></td>
+          <td class="email-cell">{{ estudiante.email }}</td>
+          <td>{{ estudiante.carrera }}</td>
+          <td class="center">{{ estudiante.semestre }}</td>
+          <td class="center">
+            <span class="badge" [ngClass]="getEstadoClass(estudiante.estado)">
+              {{ estudiante.estado }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <button class="btn-edit" (click)="abrirFormulario(estudiante)" title="Editar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Editar
+            </button>
+            <button class="btn-delete" (click)="eliminarEstudiante(estudiante)" title="Eliminar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="!loading && totalRegistros > 0">
+    <div class="pagination-info">
+      <span>Mostrando {{ ((currentPage - 1) * limit) + 1 }} - {{ currentPage * limit > totalRegistros ? totalRegistros : currentPage * limit }} de {{ totalRegistros }} registros</span>
+    </div>
+    <div class="pagination-controls">
+      <label for="limitSelect">Registros por página:</label>
+      <select id="limitSelect" (change)="cambiarLimit($event)" [value]="limit" class="select-limit">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+      <button class="btn-page" (click)="cambiarPagina(currentPage - 1)" [disabled]="currentPage <= 1" id="btnAnterior">
+        ← Anterior
+      </button>
+      <span class="page-indicator">Página {{ currentPage }} de {{ totalPages }}</span>
+      <button class="btn-page" (click)="cambiarPagina(currentPage + 1)" [disabled]="currentPage >= totalPages" id="btnSiguiente">
+        Siguiente →
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Form -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="cerrarFormulario()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <app-estudiante-form
+        [estudiante]="estudianteEditar"
+        (onSave)="onFormSubmit()"
+        (onCancel)="cerrarFormulario()">
+      </app-estudiante-form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,115 @@
+<div class="form-container">
+  <div class="form-header">
+    <h2>{{ isEditing ? 'Editar Estudiante' : 'Nuevo Estudiante' }}</h2>
+    <p class="form-subtitle">{{ isEditing ? 'Modifica los datos del estudiante' : 'Completa los datos para registrar un nuevo estudiante' }}</p>
+  </div>
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="form-body">
+    <!-- Nombre -->
+    <div class="form-group">
+      <label for="nombre">Nombre Completo *</label>
+      <input
+        type="text"
+        id="nombre"
+        formControlName="nombre"
+        placeholder="Ej: María García López"
+        [class.input-error]="f['nombre'].touched && f['nombre'].invalid"
+      />
+      <div class="error-msg" *ngIf="f['nombre'].touched && f['nombre'].errors">
+        <span *ngIf="f['nombre'].errors['required']">El nombre es requerido.</span>
+        <span *ngIf="f['nombre'].errors['minlength']">El nombre debe tener al menos 3 caracteres.</span>
+      </div>
+    </div>
+
+    <!-- Carnet -->
+    <div class="form-group">
+      <label for="carnet">Carné *</label>
+      <input
+        type="text"
+        id="carnet"
+        formControlName="carnet"
+        placeholder="Ej: 2024-001"
+        [class.input-error]="f['carnet'].touched && f['carnet'].invalid"
+      />
+      <div class="error-msg" *ngIf="f['carnet'].touched && f['carnet'].errors">
+        <span *ngIf="f['carnet'].errors['required']">El carné es requerido.</span>
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email *</label>
+      <input
+        type="email"
+        id="email"
+        formControlName="email"
+        placeholder="Ej: estudiante@correo.edu.gt"
+        [class.input-error]="f['email'].touched && f['email'].invalid"
+      />
+      <div class="error-msg" *ngIf="f['email'].touched && f['email'].errors">
+        <span *ngIf="f['email'].errors['required']">El email es requerido.</span>
+        <span *ngIf="f['email'].errors['email']">Ingrese un email válido.</span>
+      </div>
+    </div>
+
+    <!-- Carrera -->
+    <div class="form-group">
+      <label for="carrera">Carrera *</label>
+      <select
+        id="carrera"
+        formControlName="carrera"
+        [class.input-error]="f['carrera'].touched && f['carrera'].invalid"
+      >
+        <option value="">Seleccione una carrera</option>
+        <option *ngFor="let c of carreras" [value]="c">{{ c }}</option>
+      </select>
+      <div class="error-msg" *ngIf="f['carrera'].touched && f['carrera'].errors">
+        <span *ngIf="f['carrera'].errors['required']">La carrera es requerida.</span>
+      </div>
+    </div>
+
+    <!-- Row: Semestre + Estado -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="semestre">Semestre (1-12) *</label>
+        <input
+          type="number"
+          id="semestre"
+          formControlName="semestre"
+          min="1"
+          max="12"
+          [class.input-error]="f['semestre'].touched && f['semestre'].invalid"
+        />
+        <div class="error-msg" *ngIf="f['semestre'].touched && f['semestre'].errors">
+          <span *ngIf="f['semestre'].errors['required']">El semestre es requerido.</span>
+          <span *ngIf="f['semestre'].errors['min']">El semestre mínimo es 1.</span>
+          <span *ngIf="f['semestre'].errors['max']">El semestre máximo es 12.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="estado">Estado *</label>
+        <select
+          id="estado"
+          formControlName="estado"
+          [class.input-error]="f['estado'].touched && f['estado'].invalid"
+        >
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+        <div class="error-msg" *ngIf="f['estado'].touched && f['estado'].errors">
+          <span *ngIf="f['estado'].errors['required']">El estado es requerido.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="cancelar()">Cancelar</button>
+      <button type="submit" class="btn-submit" [disabled]="submitting">
+        <span *ngIf="submitting" class="btn-spinner"></span>
+        {{ submitting ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear Estudiante') }}
+      </button>
+    </div>
+  </form>
+</div>
